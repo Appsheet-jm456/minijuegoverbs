@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Verbos en Inglés</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        .bounce-in {
+            animation: bounceIn 0.5s ease-out;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-indigo-800 mb-2">🎯 Verbos en Inglés</h1>
+            <p class="text-gray-600">Practica los verbos regulares e irregulares</p>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="flex justify-center mb-6">
+            <div class="bg-white rounded-lg shadow-md px-6 py-3 flex items-center space-x-6">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600" id="correct-count">0</div>
+                    <div class="text-sm text-gray-500">Correctas</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-red-500" id="incorrect-count">0</div>
+                    <div class="text-sm text-gray-500">Incorrectas</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600" id="progress">0/27</div>
+                    <div class="text-sm text-gray-500">Progreso</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Mode Selector -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-white rounded-lg shadow-md p-2 flex">
+                <button id="study-mode" class="px-4 py-2 rounded-md bg-indigo-600 text-white font-medium">📚 Estudiar</button>
+                <button id="quiz-mode" class="px-4 py-2 rounded-md text-gray-600 hover:bg-gray-100 font-medium ml-2">🎯 Quiz</button>
+                <button id="random-mode" class="px-4 py-2 rounded-md text-gray-600 hover:bg-gray-100 font-medium ml-2">🎲 Aleatorio</button>
+            </div>
+        </div>
+
+        <!-- Main Card Area -->
+        <div class="flex justify-center mb-8">
+            <div class="card-flip w-96 h-64" id="main-card">
+                <div class="card-inner relative w-full h-full">
+                    <!-- Front of Card -->
+                    <div class="card-front absolute inset-0 bg-white rounded-xl shadow-lg border-4 border-green-400 p-8 flex flex-col justify-center items-center cursor-pointer">
+                        <div class="text-sm text-green-600 font-medium mb-2">VERBO BASE</div>
+                        <div class="text-4xl font-bold text-gray-800 mb-4" id="verb-base">do</div>
+                        <div class="text-sm text-gray-500">Toca para ver las formas</div>
+                    </div>
+                    
+                    <!-- Back of Card -->
+                    <div class="card-back absolute inset-0 bg-white rounded-xl shadow-lg border-4 border-blue-400 p-6 flex flex-col justify-center">
+                        <div class="space-y-3">
+                            <div class="text-center">
+                                <div class="text-sm text-blue-600 font-medium">PRESENTE</div>
+                                <div class="text-2xl font-bold text-gray-800" id="verb-present">do / does</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-sm text-purple-600 font-medium">PRETÉRITO</div>
+                                <div class="text-2xl font-bold text-gray-800" id="verb-past">did</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-sm text-orange-600 font-medium">PARTICIPIO PASADO</div>
+                                <div class="text-2xl font-bold text-gray-800" id="verb-participle">done</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Mode Interface -->
+        <div id="quiz-interface" class="hidden">
+            <div class="max-w-md mx-auto bg-white rounded-lg shadow-md p-6 mb-6">
+                <div class="text-center mb-4">
+                    <div class="text-lg font-medium text-gray-700" id="quiz-question">¿Cuál es el pretérito de "do"?</div>
+                </div>
+                <div class="space-y-3">
+                    <button class="quiz-option w-full p-3 text-left rounded-lg border-2 border-gray-200 hover:border-blue-400 transition-colors" data-answer="0"></button>
+                    <button class="quiz-option w-full p-3 text-left rounded-lg border-2 border-gray-200 hover:border-blue-400 transition-colors" data-answer="1"></button>
+                    <button class="quiz-option w-full p-3 text-left rounded-lg border-2 border-gray-200 hover:border-blue-400 transition-colors" data-answer="2"></button>
+                    <button class="quiz-option w-full p-3 text-left rounded-lg border-2 border-gray-200 hover:border-blue-400 transition-colors" data-answer="3"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="flex justify-center space-x-4">
+            <button id="prev-btn" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                ← Anterior
+            </button>
+            <button id="next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                Siguiente →
+            </button>
+            <button id="shuffle-btn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                🔀 Mezclar
+            </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="max-w-md mx-auto mt-8">
+            <div class="bg-gray-200 rounded-full h-3">
+                <div id="progress-bar" class="bg-gradient-to-r from-green-400 to-blue-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const verbs = [
+            { base: "do", present: "do / does", past: "did", participle: "done" },
+            { base: "play", present: "play / plays", past: "played", participle: "played" },
+            { base: "make", present: "make / makes", past: "made", participle: "made" },
+            { base: "use", present: "use / uses", past: "used", participle: "used" },
+            { base: "work", present: "work / works", past: "worked", participle: "worked" },
+            { base: "look", present: "look / looks", past: "looked", participle: "looked" },
+            { base: "want", present: "want / wants", past: "wanted", participle: "wanted" },
+            { base: "say", present: "say / says", past: "said", participle: "said" },
+            { base: "think", present: "think / thinks", past: "thought", participle: "thought" },
+            { base: "find", present: "find / finds", past: "found", participle: "found" },
+            { base: "ask", present: "ask / asks", past: "asked", participle: "asked" },
+            { base: "try", present: "try / tries", past: "tried", participle: "tried" },
+            { base: "love", present: "love / loves", past: "loved", participle: "loved" },
+            { base: "like", present: "like / likes", past: "liked", participle: "liked" },
+            { base: "open", present: "open / opens", past: "opened", participle: "opened" },
+            { base: "watch", present: "watch / watches", past: "watched", participle: "watched" },
+            { base: "eat", present: "eat / eats", past: "ate", participle: "eaten" },
+            { base: "study", present: "study / studies", past: "studied", participle: "studied" },
+            { base: "listen", present: "listen / listens", past: "listened", participle: "listened" },
+            { base: "put", present: "put / puts", past: "put", participle: "put" },
+            { base: "swim", present: "swim / swims", past: "swam", participle: "swam" },
+            { base: "take", present: "take / takes", past: "took", participle: "taken" },
+            { base: "sit", present: "sit / sits", past: "sat", participle: "sat" },
+            { base: "close", present: "close / closes", past: "closed", participle: "closed" },
+            { base: "buy", present: "buy / buys", past: "bought", participle: "bought" },
+            { base: "see", present: "see / sees", past: "saw", participle: "seen" },
+            { base: "write", present: "write / writes", past: "wrote", participle: "written" }
+        ];
+
+        let currentIndex = 0;
+        let gameMode = 'study';
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let currentQuizVerb = null;
+        let correctAnswer = null;
+
+        // DOM elements
+        const mainCard = document.getElementById('main-card');
+        const verbBase = document.getElementById('verb-base');
+        const verbPresent = document.getElementById('verb-present');
+        const verbPast = document.getElementById('verb-past');
+        const verbParticiple = document.getElementById('verb-participle');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const studyModeBtn = document.getElementById('study-mode');
+        const quizModeBtn = document.getElementById('quiz-mode');
+        const randomModeBtn = document.getElementById('random-mode');
+        const quizInterface = document.getElementById('quiz-interface');
+        const correctCountEl = document.getElementById('correct-count');
+        const incorrectCountEl = document.getElementById('incorrect-count');
+        const progressEl = document.getElementById('progress');
+        const progressBar = document.getElementById('progress-bar');
+
+        function updateCard() {
+            const verb = verbs[currentIndex];
+            verbBase.textContent = verb.base;
+            verbPresent.textContent = verb.present;
+            verbPast.textContent = verb.past;
+            verbParticiple.textContent = verb.participle;
+            
+            // Reset card to front
+            mainCard.classList.remove('card-flipped');
+            
+            // Update progress
+            progressEl.textContent = `${currentIndex + 1}/${verbs.length}`;
+            const progressPercent = ((currentIndex + 1) / verbs.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+        }
+
+        function flipCard() {
+            if (gameMode === 'study') {
+                mainCard.classList.toggle('card-flipped');
+            }
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % verbs.length;
+            updateCard();
+            mainCard.classList.add('bounce-in');
+            setTimeout(() => mainCard.classList.remove('bounce-in'), 500);
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + verbs.length) % verbs.length;
+            updateCard();
+            mainCard.classList.add('bounce-in');
+            setTimeout(() => mainCard.classList.remove('bounce-in'), 500);
+        }
+
+        function shuffleVerbs() {
+            for (let i = verbs.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [verbs[i], verbs[j]] = [verbs[j], verbs[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function setGameMode(mode) {
+            gameMode = mode;
+            
+            // Update button styles
+            document.querySelectorAll('#study-mode, #quiz-mode, #random-mode').forEach(btn => {
+                btn.className = 'px-4 py-2 rounded-md text-gray-600 hover:bg-gray-100 font-medium ml-2';
+            });
+            
+            if (mode === 'study') {
+                studyModeBtn.className = 'px-4 py-2 rounded-md bg-indigo-600 text-white font-medium';
+                quizInterface.classList.add('hidden');
+                mainCard.parentElement.classList.remove('hidden');
+            } else if (mode === 'quiz') {
+                quizModeBtn.className = 'px-4 py-2 rounded-md bg-indigo-600 text-white font-medium ml-2';
+                quizInterface.classList.remove('hidden');
+                mainCard.parentElement.classList.add('hidden');
+                generateQuizQuestion();
+            } else if (mode === 'random') {
+                randomModeBtn.className = 'px-4 py-2 rounded-md bg-indigo-600 text-white font-medium ml-2';
+                quizInterface.classList.add('hidden');
+                mainCard.parentElement.classList.remove('hidden');
+                currentIndex = Math.floor(Math.random() * verbs.length);
+                updateCard();
+            }
+        }
+
+        function generateQuizQuestion() {
+            currentQuizVerb = verbs[Math.floor(Math.random() * verbs.length)];
+            const questionTypes = ['past', 'participle', 'present'];
+            const questionType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+            
+            let question, correctAnswerText;
+            
+            if (questionType === 'past') {
+                question = `¿Cuál es el pretérito de "${currentQuizVerb.base}"?`;
+                correctAnswerText = currentQuizVerb.past;
+            } else if (questionType === 'participle') {
+                question = `¿Cuál es el participio pasado de "${currentQuizVerb.base}"?`;
+                correctAnswerText = currentQuizVerb.participle;
+            } else {
+                question = `¿Cuál es el presente de "${currentQuizVerb.base}"?`;
+                correctAnswerText = currentQuizVerb.present;
+            }
+            
+            document.getElementById('quiz-question').textContent = question;
+            
+            // Generate wrong answers
+            const wrongAnswers = [];
+            while (wrongAnswers.length < 3) {
+                const randomVerb = verbs[Math.floor(Math.random() * verbs.length)];
+                let wrongAnswer;
+                if (questionType === 'past') wrongAnswer = randomVerb.past;
+                else if (questionType === 'participle') wrongAnswer = randomVerb.participle;
+                else wrongAnswer = randomVerb.present;
+                
+                if (wrongAnswer !== correctAnswerText && !wrongAnswers.includes(wrongAnswer)) {
+                    wrongAnswers.push(wrongAnswer);
+                }
+            }
+            
+            // Mix answers
+            const allAnswers = [correctAnswerText, ...wrongAnswers];
+            const shuffledAnswers = allAnswers.sort(() => Math.random() - 0.5);
+            correctAnswer = shuffledAnswers.indexOf(correctAnswerText);
+            
+            // Update buttons
+            const optionButtons = document.querySelectorAll('.quiz-option');
+            optionButtons.forEach((btn, index) => {
+                btn.textContent = shuffledAnswers[index];
+                btn.className = 'quiz-option w-full p-3 text-left rounded-lg border-2 border-gray-200 hover:border-blue-400 transition-colors';
+                btn.onclick = () => checkQuizAnswer(index);
+            });
+        }
+
+        function checkQuizAnswer(selectedIndex) {
+            const optionButtons = document.querySelectorAll('.quiz-option');
+            
+            if (selectedIndex === correctAnswer) {
+                optionButtons[selectedIndex].className = 'quiz-option w-full p-3 text-left rounded-lg border-2 border-green-500 bg-green-100 text-green-800';
+                correctAnswers++;
+                correctCountEl.textContent = correctAnswers;
+            } else {
+                optionButtons[selectedIndex].className = 'quiz-option w-full p-3 text-left rounded-lg border-2 border-red-500 bg-red-100 text-red-800 shake';
+                optionButtons[correctAnswer].className = 'quiz-option w-full p-3 text-left rounded-lg border-2 border-green-500 bg-green-100 text-green-800';
+                incorrectAnswers++;
+                incorrectCountEl.textContent = incorrectAnswers;
+            }
+            
+            // Disable all buttons temporarily
+            optionButtons.forEach(btn => btn.onclick = null);
+            
+            // Generate new question after delay
+            setTimeout(() => {
+                generateQuizQuestion();
+            }, 1500);
+        }
+
+        // Event listeners
+        mainCard.addEventListener('click', flipCard);
+        nextBtn.addEventListener('click', nextCard);
+        prevBtn.addEventListener('click', prevCard);
+        shuffleBtn.addEventListener('click', shuffleVerbs);
+        studyModeBtn.addEventListener('click', () => setGameMode('study'));
+        quizModeBtn.addEventListener('click', () => setGameMode('quiz'));
+        randomModeBtn.addEventListener('click', () => setGameMode('random'));
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (gameMode === 'study') {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    e.preventDefault();
+                    nextCard();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    prevCard();
+                } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    flipCard();
+                }
+            }
+        });
+
+        // Initialize
+        updateCard();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9814b116942e74be',t:'MTc1ODIzODg2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
